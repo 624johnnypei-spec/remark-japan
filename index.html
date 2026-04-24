@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReMark Japan — SCOR Group</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ─────────────── TOKENS ─────────────── */
+    :root {
+      --navy:       #08111F;
+      --navy-mid:   #0D1B2E;
+      --navy-card:  #111E30;
+      --navy-line:  #1C2E44;
+      --red:        #C8102E;
+      --red-muted:  rgba(200,16,46,0.12);
+      --gold:       #B89250;
+      --gold-light: #D4AC6A;
+      --cream:      #EDE8DF;
+      --cream-dim:  rgba(237,232,223,0.55);
+      --white:      #F8F5EF;
+      --f-display: 'Cormorant Garamond', Georgia, serif;
+      --f-body:    'Jost', sans-serif;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* ─────────────── RESET ─────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      background: var(--navy);
+      color: var(--cream);
+      font-family: var(--f-body);
+      font-weight: 300;
+      overflow-x: hidden;
+      cursor: none;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+
+    /* ─────────────── CURSOR ─────────────── */
+    #cursor { position: fixed; top: 0; left: 0; z-index: 9999; pointer-events: none; mix-blend-mode: difference; }
+    #cursor-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--cream); position: absolute; transform: translate(-50%,-50%); }
+    #cursor-ring {
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 1px solid var(--cream); position: absolute; transform: translate(-50%,-50%);
+      transition: width .3s var(--ease-out), height .3s var(--ease-out), transform .45s var(--ease-out), opacity .3s;
+      opacity: .45;
+    }
+    body:has(a:hover) #cursor-ring, body:has(button:hover) #cursor-ring { width: 54px; height: 54px; opacity: .75; }
+
+    /* ─────────────── NOISE ─────────────── */
+    body::before {
+      content: ''; position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: .025;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* ─────────────── NAV ─────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 3.5rem; height: 76px;
+      transition: background .4s, border-color .4s;
+      background: linear-gradient(to bottom, rgba(8,17,31,.97), rgba(8,17,31,0));
+    }
+    nav.scrolled { background: rgba(8,17,31,.97); border-bottom: 1px solid var(--navy-line); }
+
+    /* ── Logo SVG wordmark ── */
+    .nav-logo { display: flex; align-items: center; gap: 1rem; }
+    .logo-wordmark { display: flex; flex-direction: column; }
+    .logo-remark {
+      display: flex; align-items: baseline; gap: 0;
+      font-family: var(--f-body); font-weight: 400; font-size: 1.15rem;
+      letter-spacing: 0.05em; color: var(--white);
+    }
+    .logo-remark .re { color: var(--white); }
+    .logo-remark .mark { color: var(--red); }
+    .logo-sub {
+      font-size: 0.56rem; letter-spacing: 0.32em; text-transform: uppercase;
+      color: var(--gold); margin-top: 1px; font-weight: 400;
+    }
+    .logo-divider {
+      width: 1px; height: 32px; background: var(--navy-line);
+    }
+    .logo-scor {
+      display: flex; flex-direction: column;
+    }
+    .logo-scor-name {
+      font-family: var(--f-body); font-weight: 300; font-size: 0.72rem;
+      letter-spacing: 0.22em; text-transform: uppercase; color: var(--cream-dim);
+    }
+    .logo-scor-tag {
+      font-size: 0.52rem; letter-spacing: 0.18em; color: rgba(237,232,223,.35);
+      text-transform: uppercase;
+    }
+
+    .nav-links { display: flex; gap: 2.2rem; list-style: none; }
+    .nav-links a {
+      font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--cream-dim); transition: color .25s; position: relative;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: -4px; left: 0;
+      width: 0; height: 1px; background: var(--red); transition: width .3s var(--ease-out);
+    }
+    .nav-links a:hover { color: var(--white); }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-cta {
+      font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
+      padding: .6rem 1.5rem; border: 1px solid var(--red); color: var(--red);
+      transition: background .3s, color .3s;
+    }
+    .nav-cta:hover { background: var(--red); color: var(--white); }
+
+    /* ─────────────── HERO ─────────────── */
+    .hero {
+      min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr;
+      align-items: center; position: relative; overflow: hidden;
+      padding: 0 3.5rem; padding-top: 76px;
+    }
+    .hero::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, var(--navy) 54%, var(--navy-mid) 54%);
+    }
+    .hero-bg-pattern {
+      position: absolute; right: -60px; top: -60px; width: 58%; height: 120%;
+      opacity: .035; pointer-events: none;
+      background-image:
+        radial-gradient(circle, rgba(237,232,223,.8) 1px, transparent 1px),
+        radial-gradient(circle, rgba(237,232,223,.4) 1px, transparent 1px);
+      background-size: 48px 48px, 24px 24px;
+      background-position: 0 0, 12px 12px;
+    }
+    .hero-accent-line {
+      position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+      width: 3px; height: 220px;
+      background: linear-gradient(to bottom, transparent, var(--red), transparent);
+    }
+
+    .hero-content { position: relative; z-index: 2; padding: 5rem 0; }
+    .hero-eyebrow {
+      display: flex; align-items: center; gap: 1rem; margin-bottom: 2.5rem;
+      opacity: 0; transform: translateY(16px);
+      animation: fadeUp .9s var(--ease-out) .2s forwards;
+    }
+    .hero-eyebrow-line { width: 38px; height: 1px; background: var(--red); }
+    .hero-eyebrow span { font-size: 0.63rem; letter-spacing: 0.32em; text-transform: uppercase; color: var(--red); }
+    .hero-title {
+      font-family: var(--f-display); font-size: clamp(3.6rem, 5.5vw, 6rem);
+      font-weight: 300; line-height: 1.03; color: var(--white); margin-bottom: 2rem;
+    }
+    .hero-title em { font-style: italic; color: var(--gold-light); }
+    .hero-title .line { display: block; overflow: hidden; }
+    .hero-title .line span { display: block; opacity: 0; transform: translateY(105%); }
+    .hero-title .line:nth-child(1) span { animation: slideUp 1s var(--ease-out) .35s forwards; }
+    .hero-title .line:nth-child(2) span { animation: slideUp 1s var(--ease-out) .5s forwards; }
+    .hero-title .line:nth-child(3) span { animation: slideUp 1s var(--ease-out) .65s forwards; }
+    .hero-desc {
+      font-size: .9rem; line-height: 1.85; color: var(--cream-dim);
+      max-width: 440px; margin-bottom: 3rem;
+      opacity: 0; transform: translateY(16px);
+      animation: fadeUp 1s var(--ease-out) .9s forwards;
+    }
+    .hero-actions {
+      display: flex; align-items: center; gap: 2rem;
+      opacity: 0; animation: fadeUp 1s var(--ease-out) 1.1s forwards;
+    }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: .8rem;
+      padding: .95rem 2.2rem; background: var(--red); color: var(--white);
+      font-family: var(--f-body); font-size: .68rem; letter-spacing: .22em; text-transform: uppercase;
+      transition: background .3s, transform .3s var(--ease-out);
+    }
+    .btn-primary:hover { background: #a50d25; transform: translateX(4px); }
+    .btn-primary svg { transition: transform .3s var(--ease-out); }
+    .btn-primary:hover svg { transform: translateX(4px); }
+    .btn-ghost {
+      font-size: .66rem; letter-spacing: .2em; text-transform: uppercase;
+      color: var(--cream-dim); display: flex; align-items: center; gap: .5rem;
+      transition: color .25s;
+    }
+    .btn-ghost:hover { color: var(--white); }
+
+    .hero-visual {
+      position: relative; z-index: 2; display: flex; justify-content: center; align-items: center;
+      padding: 5rem 0 5rem 4rem;
+      opacity: 0; animation: fadeIn 1.4s var(--ease-out) .6s forwards;
+    }
+    .hero-card {
+      background: var(--navy-card); border: 1px solid var(--navy-line);
+      padding: 2.5rem; position: relative; width: 100%; max-width: 430px;
+    }
+    .hero-card::before {
+      content: ''; position: absolute; top: -1px; left: 2rem; right: 2rem; height: 2px;
+      background: linear-gradient(to right, transparent, var(--red), transparent);
+    }
+    .hero-card-label {
+      font-size: .6rem; letter-spacing: .3em; text-transform: uppercase; color: var(--gold);
+      display: flex; align-items: center; gap: .6rem; margin-bottom: 1.5rem;
+    }
+    .hero-card-label::before { content: ''; width: 18px; height: 1px; background: var(--gold); }
+    .hero-card-title {
+      font-family: var(--f-display); font-size: 1.6rem; font-weight: 400; line-height: 1.3;
+      color: var(--white); margin-bottom: 1rem;
+    }
+    .hero-card-body { font-size: .81rem; line-height: 1.82; color: var(--cream-dim); margin-bottom: 2rem; }
+    .hero-card-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1.3rem; border-top: 1px solid var(--navy-line); padding-top: 1.5rem; }
+    .stat-num { font-family: var(--f-display); font-size: 2rem; font-weight: 300; color: var(--white); line-height: 1; margin-bottom: .2rem; }
+    .stat-num span { font-size: 1.1rem; color: var(--red); }
+    .stat-lbl { font-size: .6rem; letter-spacing: .18em; text-transform: uppercase; color: var(--cream-dim); }
+    .hero-float-1 { position: absolute; top: 15%; right: -50px; width: 160px; height: 160px; border-radius: 50%; border: 1px solid rgba(200,16,46,.15); animation: rotate 22s linear infinite; }
+    .hero-float-2 { position: absolute; bottom: 20%; right: -20px; width: 70px; height: 70px; border-radius: 50%; border: 1px solid rgba(184,146,80,.2); animation: rotate 14s linear infinite reverse; }
+
+    /* ─────────────── MARQUEE ─────────────── */
+    .marquee-strip { background: var(--red); padding: .8rem 0; overflow: hidden; position: relative; z-index: 2; }
+    .marquee-track { display: flex; gap: 3.5rem; animation: marquee 32s linear infinite; white-space: nowrap; }
+    .marquee-item { display: flex; align-items: center; gap: .9rem; font-size: .63rem; letter-spacing: .28em; text-transform: uppercase; color: rgba(255,255,255,.9); flex-shrink: 0; }
+    .marquee-dot { width: 4px; height: 4px; border-radius: 50%; background: rgba(255,255,255,.45); }
+
+    /* ─────────────── SHARED SECTION STYLES ─────────────── */
+    .section-tag { display: flex; align-items: center; gap: .8rem; margin-bottom: 1.6rem; }
+    .section-tag-line { width: 28px; height: 1px; background: var(--red); }
+    .section-tag span { font-size: .6rem; letter-spacing: .3em; text-transform: uppercase; color: var(--red); }
+    .section-title { font-family: var(--f-display); font-size: clamp(2rem, 3.5vw, 3.2rem); font-weight: 300; line-height: 1.15; color: var(--white); margin-bottom: 1.6rem; }
+    .section-title em { font-style: italic; color: var(--gold-light); }
+    .section-body { font-size: .87rem; line-height: 1.9; color: var(--cream-dim); margin-bottom: 1.4rem; }
+
+    /* ─────────────── ABOUT ─────────────── */
+    .about {
+      padding: 9rem 3.5rem; display: grid; grid-template-columns: 1fr 1.15fr;
+      gap: 7rem; align-items: center; position: relative;
+    }
+    .about::after {
+      content: ''; position: absolute; left: 50%; top: 8%; bottom: 8%;
+      width: 1px; background: var(--navy-line);
+    }
+    .about-jp { position: absolute; right: 2rem; bottom: 4rem; font-size: 4rem; color: rgba(237,232,223,.03); user-select: none; pointer-events: none; font-family: serif; }
+    .about-pillars { display: flex; flex-direction: column; gap: 1.3rem; }
+    .pillar {
+      display: flex; gap: 1.4rem; align-items: flex-start; padding: 1.4rem;
+      border: 1px solid var(--navy-line); background: var(--navy-card);
+      transition: border-color .3s, transform .3s var(--ease-out); position: relative; overflow: hidden;
+    }
+    .pillar::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--red-muted); transition: width .4s var(--ease-out); }
+    .pillar:hover::before { width: 3px; }
+    .pillar:hover { border-color: rgba(200,16,46,.3); transform: translateX(4px); }
+    .pillar-icon { width: 40px; height: 40px; flex-shrink: 0; border: 1px solid var(--navy-line); display: flex; align-items: center; justify-content: center; color: var(--gold); }
+    .pillar-title { font-family: var(--f-display); font-size: 1.05rem; font-weight: 500; color: var(--white); margin-bottom: .3rem; }
+    .pillar-body { font-size: .78rem; line-height: 1.75; color: var(--cream-dim); }
+    .scor-badge {
+      display: inline-flex; align-items: center; gap: .8rem;
+      border: 1px solid var(--navy-line); padding: .75rem 1.1rem; margin-top: 1.8rem;
+    }
+    .scor-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); flex-shrink: 0; }
+    .scor-badge-label { font-size: .58rem; letter-spacing: .22em; text-transform: uppercase; color: var(--cream-dim); }
+    .scor-badge-name { font-family: var(--f-display); font-size: .95rem; font-weight: 500; color: var(--white); }
+
+    /* ─────────────── SERVICES ─────────────── */
+    .services { padding: 9rem 3.5rem; background: var(--navy-mid); position: relative; overflow: hidden; }
+    .services::before { content: '事業'; position: absolute; top: 1rem; right: 2rem; font-family: serif; font-size: 9rem; color: rgba(255,255,255,.022); line-height: 1; user-select: none; pointer-events: none; }
+    .services-header { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: end; margin-bottom: 4.5rem; }
+    .services-header-right { font-size: .85rem; line-height: 1.9; color: var(--cream-dim); }
+    .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5px; background: var(--navy-line); }
+    .service-card { background: var(--navy-mid); padding: 2.4rem; position: relative; overflow: hidden; transition: background .35s; }
+    .service-card:hover { background: var(--navy-card); }
+    .sc-num { font-family: var(--f-display); font-size: .7rem; color: var(--navy-line); letter-spacing: .15em; margin-bottom: 1.8rem; transition: color .3s; }
+    .service-card:hover .sc-num { color: var(--red); }
+    .sc-icon { margin-bottom: 1.3rem; color: var(--gold); transition: transform .4s var(--ease-out); }
+    .service-card:hover .sc-icon { transform: translateY(-3px); }
+    .sc-title { font-family: var(--f-display); font-size: 1.3rem; font-weight: 500; color: var(--white); margin-bottom: .65rem; line-height: 1.2; }
+    .sc-body { font-size: .79rem; line-height: 1.8; color: var(--cream-dim); }
+    .sc-line { position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: linear-gradient(to right, var(--red), transparent); transform: scaleX(0); transform-origin: left; transition: transform .4s var(--ease-out); }
+    .service-card:hover .sc-line { transform: scaleX(1); }
+
+    /* ─────────────── STATS ─────────────── */
+    .stats-band {
+      background: var(--navy-card); border-top: 1px solid var(--navy-line); border-bottom: 1px solid var(--navy-line);
+      padding: 5rem 3.5rem; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; position: relative;
+    }
+    .stats-band::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(to right, transparent, var(--red) 30%, var(--gold) 70%, transparent); }
+    .stat-block { text-align: center; }
+    .sbn { font-family: var(--f-display); font-size: 3.6rem; font-weight: 300; color: var(--white); line-height: 1; margin-bottom: .45rem; }
+    .sbn sup { font-size: 1.4rem; color: var(--red); vertical-align: super; }
+    .sbn sub { font-size: 1.1rem; color: var(--gold); vertical-align: baseline; }
+    .sbl { font-size: .63rem; letter-spacing: .22em; text-transform: uppercase; color: var(--cream-dim); }
+    .stat-div { position: absolute; top: 18%; bottom: 18%; border-left: 1px solid var(--navy-line); }
+    .stat-div:nth-of-type(1) { left: 25%; }
+    .stat-div:nth-of-type(2) { left: 50%; }
+    .stat-div:nth-of-type(3) { left: 75%; }
+
+    /* ─────────────── TEAM ─────────────── */
+    .team { padding: 9rem 3.5rem; position: relative; overflow: hidden; }
+    .team::before { content: '人'; position: absolute; right: 1rem; top: 3rem; font-family: serif; font-size: 14rem; color: rgba(255,255,255,.018); line-height: 1; user-select: none; pointer-events: none; }
+    .team-header { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: end; margin-bottom: 5rem; }
+    .team-header-right { font-size: .87rem; line-height: 1.9; color: var(--cream-dim); }
+    .team-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.8rem; }
+
+    .team-card {
+      border: 1px solid var(--navy-line); background: var(--navy-card);
+      overflow: hidden; position: relative;
+      transition: border-color .35s, transform .4s var(--ease-out);
+    }
+    .team-card:hover { border-color: rgba(200,16,46,.3); transform: translateY(-5px); }
+    .team-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(to right, var(--red), transparent); transform: scaleX(0); transform-origin: left; transition: transform .4s var(--ease-out); }
+    .team-card:hover::before { transform: scaleX(1); }
+
+    .team-photo-wrap {
+      width: 100%; aspect-ratio: 3/3.5;
+      overflow: hidden; position: relative; background: var(--navy-mid);
+    }
+    .team-photo-wrap img {
+      width: 100%; height: 100%; object-fit: cover; object-position: center top;
+      transition: transform .6s var(--ease-out), filter .4s;
+      filter: grayscale(20%) contrast(1.05);
+    }
+    .team-card:hover .team-photo-wrap img { transform: scale(1.04); filter: grayscale(0%) contrast(1); }
+    .team-photo-placeholder {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(145deg, var(--navy-card), var(--navy-mid));
+      position: relative;
+    }
+    .team-photo-placeholder::after {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 50% 30%, rgba(200,16,46,.08), transparent 70%);
+    }
+    .placeholder-initials {
+      font-family: var(--f-display); font-size: 3.5rem; font-weight: 300;
+      color: rgba(237,232,223,.18); letter-spacing: .05em; z-index: 1;
+    }
+    /* photo overlay gradient */
+    .team-photo-overlay {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 50%;
+      background: linear-gradient(to top, var(--navy-card), transparent);
+      pointer-events: none;
+    }
+    .team-info { padding: 1.6rem 1.8rem 2rem; }
+    .team-role {
+      font-size: .6rem; letter-spacing: .28em; text-transform: uppercase;
+      color: var(--red); margin-bottom: .5rem;
+    }
+    .team-name {
+      font-family: var(--f-display); font-size: 1.4rem; font-weight: 500;
+      color: var(--white); margin-bottom: .15rem;
+    }
+    .team-title {
+      font-size: .72rem; letter-spacing: .1em; color: var(--gold);
+      margin-bottom: 1rem;
+    }
+    .team-bio { font-size: .78rem; line-height: 1.78; color: var(--cream-dim); margin-bottom: 1.2rem; }
+    .team-credentials {
+      display: flex; flex-wrap: wrap; gap: .5rem;
+    }
+    .cred-tag {
+      font-size: .58rem; letter-spacing: .15em;
+      padding: .2rem .6rem; border: 1px solid var(--navy-line);
+      color: var(--cream-dim); text-transform: uppercase;
+    }
+    .team-linkedin {
+      display: inline-flex; align-items: center; gap: .4rem; margin-top: 1rem;
+      font-size: .6rem; letter-spacing: .18em; text-transform: uppercase;
+      color: var(--cream-dim); border: 1px solid var(--navy-line);
+      padding: .35rem .8rem; transition: border-color .25s, color .25s;
+    }
+    .team-linkedin:hover { border-color: var(--red); color: var(--red); }
+
+    /* Global leadership banner */
+    .team-global-banner {
+      margin-top: 4rem;
+      border: 1px solid var(--navy-line); background: var(--navy-card);
+      padding: 2.5rem 3rem;
+      display: grid; grid-template-columns: 1fr auto;
+      align-items: center; gap: 3rem;
+      position: relative; overflow: hidden;
+    }
+    .team-global-banner::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+      background: linear-gradient(to bottom, var(--red), var(--gold));
+    }
+    .tgb-title { font-family: var(--f-display); font-size: 1.3rem; font-weight: 400; color: var(--white); margin-bottom: .4rem; }
+    .tgb-body { font-size: .82rem; line-height: 1.8; color: var(--cream-dim); max-width: 600px; }
+    .tgb-people { display: flex; gap: 2.5rem; }
+    .tgb-person { text-align: center; }
+    .tgb-avatar {
+      width: 70px; height: 70px; border-radius: 50%;
+      border: 1px solid var(--navy-line);
+      overflow: hidden; margin: 0 auto .7rem;
+      background: var(--navy-mid);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .tgb-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+    .tgb-initials { font-family: var(--f-display); font-size: 1.4rem; color: rgba(237,232,223,.25); }
+    .tgb-name { font-size: .72rem; font-weight: 400; color: var(--white); margin-bottom: .1rem; }
+    .tgb-role { font-size: .6rem; letter-spacing: .12em; color: var(--cream-dim); text-transform: uppercase; }
+
+    /* ─────────────── PRODUCTS ─────────────── */
+    .products { padding: 9rem 3.5rem; background: var(--navy-mid); }
+    .products-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; grid-template-rows: auto auto; gap: 1.4rem; margin-top: 4rem; }
+    .product-card {
+      background: var(--navy-card); border: 1px solid var(--navy-line); padding: 2.4rem;
+      position: relative; overflow: hidden;
+      transition: border-color .3s, transform .4s var(--ease-out);
+    }
+    .product-card:hover { border-color: rgba(200,16,46,.3); transform: translateY(-4px); }
+    .product-card.featured { grid-row: 1/3; background: linear-gradient(145deg, var(--navy-card), rgba(200,16,46,.05)); }
+    .product-card.featured::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(to right, var(--red), var(--gold)); }
+    .prod-tag { display: inline-block; font-size: .57rem; letter-spacing: .26em; text-transform: uppercase; color: var(--red); border: 1px solid rgba(200,16,46,.3); padding: .22rem .65rem; margin-bottom: 1.4rem; }
+    .prod-name { font-family: var(--f-display); font-size: 1.5rem; font-weight: 500; color: var(--white); margin-bottom: .4rem; line-height: 1.15; }
+    .product-card.featured .prod-name { font-size: 2.1rem; }
+    .prod-sub { font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.1rem; }
+    .prod-body { font-size: .8rem; line-height: 1.8; color: var(--cream-dim); margin-bottom: 1.4rem; }
+    .prod-link { font-size: .63rem; letter-spacing: .18em; text-transform: uppercase; color: var(--red); display: flex; align-items: center; gap: .5rem; transition: gap .25s; }
+    .prod-link:hover { gap: .9rem; }
+
+    /* ─────────────── INSIGHTS ─────────────── */
+    .insights { padding: 9rem 3.5rem; }
+    .insights-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 3.5rem; }
+    .insights-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 1.4rem; }
+    .insight-card { border: 1px solid var(--navy-line); overflow: hidden; transition: border-color .3s, transform .4s var(--ease-out); }
+    .insight-card:hover { border-color: rgba(200,16,46,.25); transform: translateY(-4px); }
+    .insight-img { width: 100%; aspect-ratio: 16/9; background: var(--navy-card); position: relative; overflow: hidden; }
+    .insight-card.main .insight-img { aspect-ratio: 4/3; }
+    .insight-img-fill { position: absolute; inset: 0; background: linear-gradient(135deg, var(--navy-card), var(--navy-mid)); display: flex; align-items: center; justify-content: center; }
+    .insight-img-char { opacity: .12; font-size: 4rem; font-family: serif; }
+    .insight-img-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(8,17,31,.7), transparent); }
+    .insight-body { padding: 1.6rem; }
+    .insight-cat { font-size: .57rem; letter-spacing: .26em; text-transform: uppercase; color: var(--red); margin-bottom: .7rem; }
+    .insight-title { font-family: var(--f-display); font-size: 1.1rem; font-weight: 400; line-height: 1.3; color: var(--white); margin-bottom: .55rem; }
+    .insight-card.main .insight-title { font-size: 1.45rem; }
+    .insight-meta { font-size: .66rem; color: var(--cream-dim); display: flex; align-items: center; gap: .5rem; }
+    .insight-meta-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--cream-dim); }
+
+    /* ─────────────── JAPAN / CONTACT ─────────────── */
+    .japan {
+      padding: 9rem 3.5rem; display: grid; grid-template-columns: 1fr 1fr;
+      gap: 7rem; align-items: center; background: var(--navy-mid); position: relative; overflow: hidden;
+    }
+    .japan::before { content: '日本'; position: absolute; right: 2rem; top: 50%; transform: translateY(-50%); font-family: serif; font-size: 16rem; font-weight: 700; color: rgba(255,255,255,.018); line-height: 1; user-select: none; pointer-events: none; }
+    .japan-frame { border: 1px solid var(--navy-line); background: var(--navy-card); padding: 2.8rem; position: relative; }
+    .japan-frame::before { content: ''; position: absolute; top: -1px; left: 20%; right: 20%; height: 2px; background: linear-gradient(to right, transparent, var(--red), transparent); }
+    .japan-office-label { font-size: .62rem; letter-spacing: .28em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.4rem; }
+    .japan-address { font-size: .85rem; line-height: 1.9; color: var(--cream-dim); }
+    .japan-address strong { color: var(--white); font-weight: 400; }
+    .timeline { margin-top: 2.2rem; border-top: 1px solid var(--navy-line); padding-top: 1.8rem; }
+    .t-item { display: flex; gap: 1.4rem; padding: .9rem 0; border-bottom: 1px solid rgba(28,46,68,.5); }
+    .t-year { font-family: var(--f-display); font-size: .88rem; font-weight: 500; color: var(--red); min-width: 48px; padding-top: 2px; }
+    .t-text { font-size: .79rem; line-height: 1.7; color: var(--cream-dim); }
+
+    /* ─────────────── CTA ─────────────── */
+    .cta-section {
+      padding: 10rem 3.5rem; background: var(--navy-card); text-align: center; position: relative; overflow: hidden;
+    }
+    .cta-section::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(200,16,46,.06), transparent 70%); }
+    .cta-eyebrow { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-bottom: 2rem; }
+    .cta-eline { width: 55px; height: 1px; background: var(--red); }
+    .cta-eyebrow span { font-size: .6rem; letter-spacing: .3em; text-transform: uppercase; color: var(--red); }
+    .cta-title { font-family: var(--f-display); font-size: clamp(2.8rem, 5vw, 5rem); font-weight: 300; line-height: 1.06; color: var(--white); margin-bottom: 1.4rem; }
+    .cta-title em { font-style: italic; color: var(--gold-light); }
+    .cta-body { font-size: .88rem; line-height: 1.85; color: var(--cream-dim); max-width: 460px; margin: 0 auto 3rem; }
+    .cta-actions { display: flex; align-items: center; justify-content: center; gap: 1.4rem; flex-wrap: wrap; }
+
+    /* ─────────────── FOOTER ─────────────── */
+    footer { background: var(--navy); border-top: 1px solid var(--navy-line); padding: 5rem 3.5rem 3rem; }
+    .footer-top { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 4rem; margin-bottom: 4rem; }
+    .footer-logo { font-family: var(--f-body); font-weight: 400; font-size: 1.2rem; letter-spacing: .05em; color: var(--white); margin-bottom: 2px; }
+    .footer-logo .re { color: var(--white); }
+    .footer-logo .mark { color: var(--red); }
+    .footer-logo-sub { font-size: .56rem; letter-spacing: .28em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.1rem; }
+    .footer-brand-body { font-size: .78rem; line-height: 1.8; color: var(--cream-dim); max-width: 260px; margin-bottom: 1.3rem; }
+    .footer-social { display: flex; gap: .7rem; }
+    .footer-social a { width: 30px; height: 30px; border: 1px solid var(--navy-line); display: flex; align-items: center; justify-content: center; color: var(--cream-dim); font-size: .7rem; transition: border-color .25s, color .25s; }
+    .footer-social a:hover { border-color: var(--red); color: var(--red); }
+    .footer-col-title { font-size: .62rem; letter-spacing: .26em; text-transform: uppercase; color: var(--white); margin-bottom: 1.3rem; }
+    .footer-links { list-style: none; display: flex; flex-direction: column; gap: .65rem; }
+    .footer-links a { font-size: .78rem; color: var(--cream-dim); transition: color .25s, padding-left .25s; display: block; }
+    .footer-links a:hover { color: var(--white); padding-left: 4px; }
+    .footer-bottom { border-top: 1px solid var(--navy-line); padding-top: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+    .footer-copy { font-size: .68rem; color: rgba(237,232,223,.28); letter-spacing: .08em; }
+    .footer-legal { display: flex; gap: 1.8rem; }
+    .footer-legal a { font-size: .66rem; color: rgba(237,232,223,.28); transition: color .25s; }
+    .footer-legal a:hover { color: var(--cream-dim); }
+
+    /* ─────────────── SCROLL REVEAL ─────────────── */
+    .reveal { opacity: 0; transform: translateY(26px); transition: opacity .85s var(--ease-out), transform .85s var(--ease-out); }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+    .reveal-d1 { transition-delay: .12s; }
+    .reveal-d2 { transition-delay: .24s; }
+    .reveal-d3 { transition-delay: .36s; }
+    .reveal-d4 { transition-delay: .48s; }
+    .reveal-d5 { transition-delay: .6s; }
+
+    /* ─────────────── KEYFRAMES ─────────────── */
+    @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeIn { to { opacity: 1; } }
+    @keyframes slideUp { to { opacity: 1; transform: translateY(0); } }
+    @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+    @keyframes rotate { to { transform: rotate(360deg); } }
+
+    /* ─────────────── RESPONSIVE ─────────────── */
+    @media (max-width: 1100px) {
+      .hero, .about, .japan { grid-template-columns: 1fr; gap: 4rem; }
+      .about::after { display: none; }
+      .services-grid, .team-grid { grid-template-columns: 1fr 1fr; }
+      .products-grid { grid-template-columns: 1fr 1fr; }
+      .products-grid .product-card.featured { grid-row: auto; }
+      .stats-band { grid-template-columns: 1fr 1fr; }
+      .footer-top { grid-template-columns: 1fr 1fr; }
+      .team-header { grid-template-columns: 1fr; }
+      .services-header { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      nav { padding: 0 1.5rem; }
+      .nav-links { display: none; }
+      .logo-divider, .logo-scor { display: none; }
+      .hero, .about, .services, .products, .insights, .japan, .team, .cta-section, footer { padding-left: 1.5rem; padding-right: 1.5rem; }
+      .services-grid { grid-template-columns: 1fr; }
+      .products-grid { grid-template-columns: 1fr; }
+      .team-grid { grid-template-columns: 1fr; }
+      .stats-band { grid-template-columns: 1fr 1fr; padding: 3rem 1.5rem; }
+      .insights-grid { grid-template-columns: 1fr; }
+      .footer-top { grid-template-columns: 1fr; }
+      .team-global-banner { grid-template-columns: 1fr; }
+      .tgb-people { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ─── CURSOR ─── -->
+  <div id="cursor">
+    <div id="cursor-dot"></div>
+    <div id="cursor-ring"></div>
+  </div>
+
+  <!-- ─── NAV ─── -->
+  <nav id="nav">
+    <a href="#" class="nav-logo">
+      <!-- ReMark wordmark logo -->
+      <div class="logo-wordmark">
+        <div class="logo-remark">
+          <svg width="110" height="26" viewBox="0 0 110 26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="ReMark Japan">
+            <!-- R -->
+            <path d="M2 3h8c3.3 0 5.5 2 5.5 5 0 2.4-1.4 4.1-3.5 4.8L16 22H12.5l-3.7-8.8H5.2V22H2V3zm3.2 7.5h4.5c1.6 0 2.6-.9 2.6-2.4s-1-2.4-2.6-2.4H5.2v4.8z" fill="#F8F5EF"/>
+            <!-- e -->
+            <path d="M18 14.5c0-4.3 2.8-7.3 6.8-7.3 3.8 0 6.3 2.7 6.3 6.8v.9H21c.3 2.1 1.7 3.3 3.8 3.3 1.4 0 2.6-.6 3.3-1.6l1.9 1.8C28.7 20 27 21 24.7 21 20.8 21 18 18.4 18 14.5zm10.1-1.2c-.2-1.9-1.3-3.1-3.3-3.1-1.8 0-3.1 1.2-3.5 3.1h6.8z" fill="#F8F5EF"/>
+            <!-- M -->
+            <path d="M33 7.5h3l4 8.5 4-8.5h3V22h-3V13l-4 8-4-8v9h-3V7.5z" fill="#C8102E"/>
+            <!-- a -->
+            <path d="M50 18.5c0-1.9 1.5-3.2 4.5-3.5l3-.3v-.4c0-1.5-.9-2.3-2.4-2.3-1.3 0-2.2.6-2.5 1.7l-2.6-.7c.6-2.2 2.5-3.5 5.2-3.5 3.1 0 5 1.7 5 4.5V22h-2.8v-1.5C56.7 21.4 55.5 22 54 22c-2.4 0-4-1.4-4-3.5zm7.5-1.1v-.5l-2.5.3c-1.4.2-2 .7-2 1.5 0 .9.7 1.4 1.8 1.4 1.7 0 2.7-1 2.7-2.7z" fill="#C8102E"/>
+            <!-- r -->
+            <path d="M62 7.5h2.8v2c.7-1.3 2-2.2 3.7-2.2.3 0 .6 0 .9.1v2.8c-.4-.1-.8-.2-1.2-.2-2.1 0-3.4 1.4-3.4 3.7V22H62V7.5z" fill="#C8102E"/>
+            <!-- k -->
+            <path d="M71 3h3v11.5l5-7h3.5l-5 6.5L83 22h-3.5l-3.5-5.5-2 2.5V22h-3V3z" fill="#C8102E"/>
+          </svg>
+        </div>
+        <div class="logo-sub">Japan · A SCOR Group Company</div>
+      </div>
+      <div class="logo-divider"></div>
+      <!-- SCOR badge -->
+      <div class="logo-scor">
+        <div class="logo-scor-name">SCOR</div>
+        <div class="logo-scor-tag">Global Reinsurer</div>
+      </div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#team">Team</a></li>
+      <li><a href="#solutions">Solutions</a></li>
+      <li><a href="#insights">Insights</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <a href="#contact" class="nav-cta">Get in Touch</a>
+  </nav>
+
+  <!-- ─── HERO ─── -->
+  <section class="hero">
+    <div class="hero-bg-pattern"></div>
+    <div class="hero-accent-line"></div>
+    <div class="hero-content">
+      <div class="hero-eyebrow">
+        <div class="hero-eyebrow-line"></div>
+        <span>Insurance Innovation · Tokyo, Japan</span>
+      </div>
+      <h1 class="hero-title">
+        <span class="line"><span>Reimagining</span></span>
+        <span class="line"><span>Insurance for</span></span>
+        <span class="line"><span><em>Japan's Future</em></span></span>
+      </h1>
+      <p class="hero-desc">
+        ReMark Japan delivers world-class direct insurance distribution solutions,
+        digital health engagement, and data-driven marketing — backed by SCOR,
+        the world's sixth-largest global reinsurer.
+      </p>
+      <div class="hero-actions">
+        <a href="#services" class="btn-primary">
+          Explore Solutions
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a href="#team" class="btn-ghost">
+          Meet the Team →
+        </a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-float-1"></div>
+      <div class="hero-float-2"></div>
+      <div class="hero-card">
+        <div class="hero-card-label">Digital Insurance Platform</div>
+        <div class="hero-card-title">Technology-Driven Customer Acquisition &amp; Engagement</div>
+        <p class="hero-card-body">Since 2000, ReMark Japan has partnered with Japan's leading insurers to design and execute campaigns that build brand loyalty and drive long-term policyholder value — from mail to mobile.</p>
+        <div class="hero-card-stats">
+          <div><div class="stat-num">20<span>+</span></div><div class="stat-lbl">Years in Japan</div></div>
+          <div><div class="stat-num">38<span>+</span></div><div class="stat-lbl">Years Global</div></div>
+          <div><div class="stat-num">33</div><div class="stat-lbl">Countries Served</div></div>
+          <div><div class="stat-num">12<span>K</span></div><div class="stat-lbl">Campaigns Run</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── MARQUEE ─── -->
+  <div class="marquee-strip" aria-hidden="true">
+    <div class="marquee-track">
+      <span class="marquee-item"><span class="marquee-dot"></span>Direct Insurance Distribution</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Digital Health Engagement</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Life &amp; Health Reinsurance</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Consumer Insights</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>AI Disease Prediction</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Policy Management</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>InsurTech Innovation</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>SCOR Group · A+ Rated</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Direct Insurance Distribution</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Digital Health Engagement</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Life &amp; Health Reinsurance</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Consumer Insights</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>AI Disease Prediction</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Policy Management</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>InsurTech Innovation</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>SCOR Group · A+ Rated</span>
+    </div>
+  </div>
+
+  <!-- ─── ABOUT ─── -->
+  <section class="about" id="about">
+    <div class="about-jp" aria-hidden="true">革新</div>
+    <div>
+      <div class="section-tag reveal"><div class="section-tag-line"></div><span>Who We Are</span></div>
+      <h2 class="section-title reveal reveal-d1">Bridging Global<br>Expertise with<br><em>Japanese Precision</em></h2>
+      <p class="section-body reveal reveal-d2">Founded in 2000, ReMark Japan is Tokyo's arm of the globally renowned ReMark Group — now part of SCOR Digital Solutions, the innovation platform of SCOR Life &amp; Health, the world's sixth-largest reinsurer rated A+ by AM Best and Fitch.</p>
+      <p class="section-body reveal reveal-d3">We partner with Japan's leading life insurers, financial institutions, and affinity organizations to design and execute direct marketing programs that acquire new customers, grow policyholder relationships, and build lasting brand loyalty — from traditional channels to cutting-edge mobile platforms.</p>
+      <div class="scor-badge reveal reveal-d4">
+        <div class="scor-dot"></div>
+        <div>
+          <div class="scor-badge-label">Parent Group</div>
+          <div class="scor-badge-name">SCOR SE · A+ Rated · 6th Largest Global Reinsurer</div>
+        </div>
+      </div>
+    </div>
+    <div class="about-pillars reveal reveal-d2">
+      <div class="pillar">
+        <div class="pillar-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2L2 7v6l8 5 8-5V7l-8-5z" stroke="currentColor" stroke-width="1.3"/></svg></div>
+        <div><div class="pillar-title">Global Scale, Local Depth</div><p class="pillar-body">Active in 33 countries with specialist expertise for Japan's First and Third Sector product lines, long-term care, critical illness, and digital health.</p></div>
+      </div>
+      <div class="pillar">
+        <div class="pillar-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.3"/><path d="M10 6v4l3 2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+        <div><div class="pillar-title">Two Decades in Japan</div><p class="pillar-body">Since 2000, our Tokyo team has built an unrivalled understanding of Japanese consumer behaviour and the insurance distribution landscape.</p></div>
+      </div>
+      <div class="pillar">
+        <div class="pillar-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 16L10 4l6 12" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 12h8" stroke="currentColor" stroke-width="1.3"/></svg></div>
+        <div><div class="pillar-title">Data-Driven Innovation</div><p class="pillar-body">Proprietary AI models, biological age algorithms, and predictive disease engines power everything from underwriting to wellness engagement.</p></div>
+      </div>
+      <div class="pillar">
+        <div class="pillar-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="3" y="3" width="6" height="6" stroke="currentColor" stroke-width="1.3"/><rect x="11" y="3" width="6" height="6" stroke="currentColor" stroke-width="1.3"/><rect x="3" y="11" width="6" height="6" stroke="currentColor" stroke-width="1.3"/><rect x="11" y="11" width="6" height="6" stroke="currentColor" stroke-width="1.3"/></svg></div>
+        <div><div class="pillar-title">End-to-End Partnership</div><p class="pillar-body">From strategy and creative through fulfilment and analytics — we manage the entire insurance marketing lifecycle so clients focus on growth.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── SERVICES ─── -->
+  <section class="services" id="services">
+    <div class="services-header">
+      <div>
+        <div class="section-tag reveal"><div class="section-tag-line"></div><span>What We Do</span></div>
+        <h2 class="section-title reveal reveal-d1">Our Core<br><em>Services</em></h2>
+      </div>
+      <p class="services-header-right reveal reveal-d2">From multi-channel marketing campaigns to AI-powered digital health platforms, ReMark Japan's integrated service suite covers every stage of the insurance customer journey — acquisition, onboarding, engagement, and retention.</p>
+    </div>
+    <div class="services-grid">
+      <div class="service-card reveal">
+        <div class="sc-num">01</div>
+        <div class="sc-icon"><svg width="26" height="26" viewBox="0 0 26 26" fill="none"><path d="M13 3L4 8v10l9 5 9-5V8l-9-5z" stroke="currentColor" stroke-width="1.3"/><path d="M13 9v8M9 11l4 2 4-2" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg></div>
+        <div class="sc-title">Direct Insurance Distribution</div>
+        <p class="sc-body">Multi-channel campaigns spanning mail, digital, telemarketing, and mobile — designed to acquire, grow, and retain profitable policyholders for insurers and financial institutions.</p>
+        <div class="sc-line"></div>
+      </div>
+      <div class="service-card reveal reveal-d1">
+        <div class="sc-num">02</div>
+        <div class="sc-icon"><svg width="26" height="26" viewBox="0 0 26 26" fill="none"><circle cx="13" cy="13" r="9" stroke="currentColor" stroke-width="1.3"/><circle cx="13" cy="13" r="4" stroke="currentColor" stroke-width="1.1"/><circle cx="13" cy="13" r="1.5" fill="currentColor"/></svg></div>
+        <div class="sc-title">Consumer Insights &amp; Research</div>
+        <p class="sc-body">Proprietary research and segmentation models to decode Japanese consumer attitudes toward insurance, enabling precise targeting in a uniquely complex market.</p>
+        <div class="sc-line"></div>
+      </div>
+      <div class="service-card reveal reveal-d2">
+        <div class="sc-num">03</div>
+        <div class="sc-icon"><svg width="26" height="26" viewBox="0 0 26 26" fill="none"><rect x="4" y="6" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M9 12h8M9 16h5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg></div>
+        <div class="sc-title">Digital Health Engagement</div>
+        <p class="sc-body">Wellness platforms powered by SCOR's Biological Age Model (BAM) algorithm — connecting insurers with policyholders through meaningful, ongoing health engagement.</p>
+        <div class="sc-line"></div>
+      </div>
+      <div class="service-card reveal reveal-d1">
+        <div class="sc-num">04</div>
+        <div class="sc-icon"><svg width="26" height="26" viewBox="0 0 26 26" fill="none"><path d="M5 19l4-7 4 4 4-8 4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="sc-title">AI &amp; Predictive Analytics</div>
+        <p class="sc-body">Advanced machine learning for disease risk prediction, underwriting automation, and customer lifetime value forecasting — translating data into competitive advantage.</p>
+        <div class="sc-line"></div>
+      </div>
+      <div class="service-card reveal reveal-d2">
+        <div class="sc-num">05</div>
+        <div class="sc-icon"><svg width="26" height="26" viewBox="0 0 26 26" fill="none"><path d="M13 4v3M13 19v3M4 13h3M19 13h3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="13" cy="13" r="5" stroke="currentColor" stroke-width="1.3"/></svg></div>
+        <div class="sc-title">Policy Management Systems</div>
+        <p class="sc-body">RaPid — our end-to-end policy administration platform — streamlines the full policy lifecycle from issuance through claims, built for Japan's insurance sector.</p>
+        <div class="sc-line"></div>
+      </div>
+      <div class="service-card reveal reveal-d3">
+        <div class="sc-num">06</div>
+        <div class="sc-icon"><svg width="26" height="26" viewBox="0 0 26 26" fill="none"><path d="M6 19c0-3.87 3.13-7 7-7s7 3.13 7 7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="13" cy="9" r="3" stroke="currentColor" stroke-width="1.1"/></svg></div>
+        <div class="sc-title">Microinsurance &amp; IaaS</div>
+        <p class="sc-body">Lifestyle-based microinsurance for Japan through Insurance-as-a-Service frameworks — making coverage accessible, flexible, and relevant for a new generation of policyholders.</p>
+        <div class="sc-line"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── STATS ─── -->
+  <div class="stats-band">
+    <div class="stat-div"></div><div class="stat-div"></div><div class="stat-div"></div>
+    <div class="stat-block reveal"><div class="sbn">6<sup>th</sup></div><div class="sbl">Largest Global Reinsurer</div></div>
+    <div class="stat-block reveal reveal-d1"><div class="sbn">€8.4<sub>bn</sub></div><div class="sbl">SCOR Life &amp; Health Revenue</div></div>
+    <div class="stat-block reveal reveal-d2"><div class="sbn">12<sub>K</sub><sup>+</sup></div><div class="sbl">Campaigns Worldwide</div></div>
+    <div class="stat-block reveal reveal-d3"><div class="sbn">33</div><div class="sbl">Countries of Operation</div></div>
+  </div>
+
+  <!-- ─── TEAM ─── -->
+  <section class="team" id="team">
+    <div class="team-header">
+      <div>
+        <div class="section-tag reveal"><div class="section-tag-line"></div><span>Our People</span></div>
+        <h2 class="section-title reveal reveal-d1">Leadership &amp;<br><em>Expertise</em></h2>
+      </div>
+      <p class="team-header-right reveal reveal-d2">
+        ReMark Japan is led by industry veterans who combine deep actuarial expertise,
+        digital innovation, and an intimate understanding of the Japanese market.
+        Our Tokyo team is backed by global leadership spanning SCOR Digital Solutions worldwide.
+      </p>
+    </div>
+
+    <div class="team-grid">
+
+      <!-- Gang Pei — real photo from ITC Asia -->
+      <div class="team-card reveal">
+        <div class="team-photo-wrap">
+          <img
+            src="https://cdn.asp.events/CLIENT_CL_EA_DE3B6632_02E3_4F5C_06E2D09D198B097F/sites/itc-asia-2026/media/libraries/speakers/6A282E63-Gang-Pei-1.jpg"
+            alt="Gang Pei — CPO &amp; Representative Director, ReMark Japan"
+            loading="lazy"
+            onerror="this.style.display='none'; this.parentElement.querySelector('.team-photo-placeholder').style.display='flex';"
+          />
+          <div class="team-photo-placeholder" style="display:none;">
+            <div class="placeholder-initials">GP</div>
+          </div>
+          <div class="team-photo-overlay"></div>
+        </div>
+        <div class="team-info">
+          <div class="team-role">Tokyo · Head of North Asia</div>
+          <div class="team-name">Gang Pei</div>
+          <div class="team-title">Chief Product Officer &amp; Representative Director</div>
+          <p class="team-bio">Leading ReMark Japan since 2018, Gang has spearheaded digital InsurTech solutions for the Japanese market, combining deep marketing expertise with cutting-edge technology. An economics graduate of Osaka University and Renmin University, with 20+ years across InsurTech, healthcare, and telecom.</p>
+          <div class="team-credentials">
+            <span class="cred-tag">M.Econ · Osaka Univ.</span>
+            <span class="cred-tag">InsurTech</span>
+            <span class="cred-tag">Digital Transformation</span>
+          </div>
+          <a href="https://www.linkedin.com/in/gang-pei" target="_blank" class="team-linkedin">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="10" height="10" rx="2" stroke="currentColor" stroke-width="1.1"/><path d="M3.5 5v4M3.5 3.5v.1M6 9V6.5c0-1 .6-1.5 1.5-1.5S9 6 9 7v2" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
+            LinkedIn
+          </a>
+        </div>
+      </div>
+
+      <!-- Na Jia — initials placeholder -->
+      <div class="team-card reveal reveal-d1">
+        <div class="team-photo-wrap">
+          <div class="team-photo-placeholder">
+            <div class="placeholder-initials">NJ</div>
+          </div>
+          <div class="team-photo-overlay"></div>
+        </div>
+        <div class="team-info">
+          <div class="team-role">Singapore · Global Leadership</div>
+          <div class="team-name">Na Jia</div>
+          <div class="team-title">Chief Executive Officer, ReMark Solutions Asia</div>
+          <p class="team-bio">Na Jia has led ReMark as CEO since 2017, building on nearly two decades with the company. A Fellow of the Society of Actuaries with a Master's in Statistics from Renmin University, she previously served as CMO of ReMark International, MD of Asia, and Regional Pricing Actuary.</p>
+          <div class="team-credentials">
+            <span class="cred-tag">FSA · Fellow</span>
+            <span class="cred-tag">M.Stat</span>
+            <span class="cred-tag">20+ Yrs Re/Insurance</span>
+          </div>
+          <a href="https://www.linkedin.com/in/na-jia-31688518" target="_blank" class="team-linkedin">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="10" height="10" rx="2" stroke="currentColor" stroke-width="1.1"/><path d="M3.5 5v4M3.5 3.5v.1M6 9V6.5c0-1 .6-1.5 1.5-1.5S9 6 9 7v2" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
+            LinkedIn
+          </a>
+        </div>
+      </div>
+
+      <!-- Tetsuya Fujita — initials placeholder -->
+      <div class="team-card reveal reveal-d2">
+        <div class="team-photo-wrap">
+          <div class="team-photo-placeholder">
+            <div class="placeholder-initials">TF</div>
+          </div>
+          <div class="team-photo-overlay"></div>
+        </div>
+        <div class="team-info">
+          <div class="team-role">Tokyo · Former Leadership</div>
+          <div class="team-name">Tetsuya Fujita</div>
+          <div class="team-title">Former President &amp; Representative Director, ReMark Japan</div>
+          <p class="team-bio">A seasoned insurance executive, Mr. Fujita joined ReMark Japan in 2010 following senior roles at AXA Life Insurance and Tokio Marine Nichido Financial Life. A Keio University graduate, he built a 26-year career across Mitsui Sumitomo Marine Insurance Group, with postings in Malaysia, Belgium, and the UK.</p>
+          <div class="team-credentials">
+            <span class="cred-tag">Keio University</span>
+            <span class="cred-tag">AXA Life</span>
+            <span class="cred-tag">Mitsui Sumitomo</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Global leadership banner -->
+    <div class="team-global-banner reveal">
+      <div>
+        <div class="tgb-title">Backed by World-Class Global Leadership</div>
+        <p class="tgb-body">
+          ReMark Japan's local team draws on the full resources of SCOR Digital Solutions — led by CEO David Sütterle and CTO Martijn Reijerse — along with
+          Chief HealthTech Business Officer <strong>Vincent Shi</strong>, whose team built the award-winning Good Life and Good Health product suite from scratch into a globally recognized InsurTech platform.
+        </p>
+      </div>
+      <div class="tgb-people">
+        <div class="tgb-person">
+          <div class="tgb-avatar"><div class="tgb-initials">DS</div></div>
+          <div class="tgb-name">David Sütterle</div>
+          <div class="tgb-role">CEO, SCOR Digital</div>
+        </div>
+        <div class="tgb-person">
+          <div class="tgb-avatar"><div class="tgb-initials">VS</div></div>
+          <div class="tgb-name">Vincent Shi</div>
+          <div class="tgb-role">Chief HealthTech Officer</div>
+        </div>
+        <div class="tgb-person">
+          <div class="tgb-avatar"><div class="tgb-initials">MR</div></div>
+          <div class="tgb-name">Martijn Reijerse</div>
+          <div class="tgb-role">CTO, SCOR Digital</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── PRODUCTS ─── -->
+  <section class="products" id="solutions">
+    <div class="section-tag reveal"><div class="section-tag-line"></div><span>Digital Solutions</span></div>
+    <h2 class="section-title reveal reveal-d1">Flagship<br><em>Products</em></h2>
+    <div class="products-grid">
+      <div class="product-card featured reveal">
+        <div class="prod-tag">Policy Administration</div>
+        <div class="prod-name">RaPid</div>
+        <div class="prod-sub">Policy Management System</div>
+        <p class="prod-body">RaPid is ReMark's end-to-end policy administration platform, engineered for direct insurance operations. It manages the full policy lifecycle — issuance, billing, mid-term adjustments, renewals, and claims — with speed and precision.</p>
+        <p class="prod-body">Scalable, modular, and deeply integrated with ReMark's marketing and analytics infrastructure, RaPid reduces operational overhead and accelerates time-to-market for new products.</p>
+        <a href="#contact" class="prod-link">Learn More <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 6.5h9M7 2.5l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></a>
+      </div>
+      <div class="product-card reveal reveal-d1">
+        <div class="prod-tag">Health &amp; Wellness</div>
+        <div class="prod-name">Good Life</div>
+        <div class="prod-sub">BAM-Powered Engagement App</div>
+        <p class="prod-body">A health and wellness app powered by SCOR's Biological Age Model — helping policyholders understand their health and motivating behaviours that benefit both insured and insurer.</p>
+        <a href="#contact" class="prod-link">Learn More <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 6.5h9M7 2.5l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></a>
+      </div>
+      <div class="product-card reveal reveal-d2">
+        <div class="prod-tag">Preventive Health</div>
+        <div class="prod-name">Good Health</div>
+        <div class="prod-sub">AI Disease Prediction</div>
+        <p class="prod-body">An AI-driven disease risk prediction service that helps insurers identify at-risk policyholders early — enabling proactive interventions that improve outcomes and reduce claims severity.</p>
+        <a href="#contact" class="prod-link">Learn More <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 6.5h9M7 2.5l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></a>
+      </div>
+      <div class="product-card reveal reveal-d3">
+        <div class="prod-tag">Microinsurance</div>
+        <div class="prod-name">SNACK</div>
+        <div class="prod-sub">Lifestyle-Based Coverage</div>
+        <p class="prod-body">Japan's first lifestyle-based microinsurance — bite-sized, flexible coverage designed for the digital generation, distributed via Income's Insurance-as-a-Service platform.</p>
+        <a href="#contact" class="prod-link">Learn More <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 6.5h9M7 2.5l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── INSIGHTS ─── -->
+  <section class="insights" id="insights">
+    <div class="insights-header">
+      <div>
+        <div class="section-tag reveal"><div class="section-tag-line"></div><span>Thought Leadership</span></div>
+        <h2 class="section-title reveal reveal-d1">Latest <em>Insights</em></h2>
+      </div>
+      <a href="#" class="btn-ghost reveal">View All →</a>
+    </div>
+    <div class="insights-grid">
+      <div class="insight-card main reveal">
+        <div class="insight-img">
+          <div class="insight-img-fill"><div class="insight-img-char">保険</div></div>
+          <div class="insight-img-overlay"></div>
+        </div>
+        <div class="insight-body">
+          <div class="insight-cat">Digital Transformation</div>
+          <div class="insight-title">Revolutionizing Insurance for a Better Customer Experience: ReMark's Digital Strategy in Japan</div>
+          <div class="insight-meta"><span>ITC Asia 2025 · Gang Pei</span><span class="insight-meta-dot"></span><span>2025</span></div>
+        </div>
+      </div>
+      <div class="insight-card reveal reveal-d1">
+        <div class="insight-img">
+          <div class="insight-img-fill"><div class="insight-img-char">革新</div></div>
+          <div class="insight-img-overlay"></div>
+        </div>
+        <div class="insight-body">
+          <div class="insight-cat">Market Entry</div>
+          <div class="insight-title">Income &amp; ReMark Take Digital Insurance Innovation to Japan</div>
+          <div class="insight-meta"><span>SCOR Digital Solutions</span><span class="insight-meta-dot"></span><span>2023</span></div>
+        </div>
+      </div>
+      <div class="insight-card reveal reveal-d2">
+        <div class="insight-img">
+          <div class="insight-img-fill"><div class="insight-img-char">健康</div></div>
+          <div class="insight-img-overlay"></div>
+        </div>
+        <div class="insight-body">
+          <div class="insight-cat">CEO Interview</div>
+          <div class="insight-title">Na Jia on Why It's Essential to Focus on Consumer Needs in Insurance</div>
+          <div class="insight-meta"><span>SCOR Digital Solutions · Na Jia</span><span class="insight-meta-dot"></span><span>2024</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── JAPAN / CONTACT ─── -->
+  <section class="japan" id="contact">
+    <div>
+      <div class="section-tag reveal"><div class="section-tag-line"></div><span>Our Presence</span></div>
+      <h2 class="section-title reveal reveal-d1">Rooted in<br><em>Tokyo</em><br>Since 2000</h2>
+      <p class="section-body reveal reveal-d2">ReMark Japan KK has operated from the heart of Tokyo for over two decades, building trusted relationships with Japan's most respected insurers and financial groups. As part of the SCOR family, our local team brings global capability to every engagement.</p>
+      <p class="section-body reveal reveal-d3">Contact us to explore how ReMark Japan can help you acquire more customers, deepen policyholder relationships, and unlock the power of digital insurance.</p>
+      <a href="mailto:tokyo@remarkgroup.com" class="btn-primary reveal reveal-d4" style="display:inline-flex; margin-top:1.2rem;">
+        Contact Our Tokyo Team
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+    <div class="reveal reveal-d2">
+      <div class="japan-frame">
+        <div class="japan-office-label">Tokyo Headquarters</div>
+        <div class="japan-address">
+          <strong>ReMark Japan KK</strong><br>
+          (SCOR Digital Solutions)<br><br>
+          Kioi-cho, Chiyoda-ku<br>
+          Tokyo 102-0094, Japan<br><br>
+          <strong>Tel:</strong> +81 3 6380 8245
+        </div>
+        <div class="timeline">
+          <div class="t-item"><div class="t-year">2000</div><div class="t-text">ReMark Japan KK established in Tokyo.</div></div>
+          <div class="t-item"><div class="t-year">2006</div><div class="t-text">SCOR Group acquires 98.67% stake in ReMark, integrating Japan into global reinsurance strategy.</div></div>
+          <div class="t-item"><div class="t-year">2017</div><div class="t-text">SCOR receives FSA approval to open Life &amp; Health reinsurance branch in Japan.</div></div>
+          <div class="t-item"><div class="t-year">2023</div><div class="t-text">ReMark Japan launches lifestyle microinsurance pilot via Income's IaaS platform — a first for Japan.</div></div>
+          <div class="t-item"><div class="t-year">2025</div><div class="t-text">Gang Pei presents ReMark's generative AI strategy at ITC Asia, Tokyo.</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── CTA ─── -->
+  <section class="cta-section">
+    <div class="cta-eyebrow"><div class="cta-eline"></div><span>Start a Conversation</span><div class="cta-eline"></div></div>
+    <h2 class="cta-title reveal">Ready to Transform<br>Your Insurance<br><em>Business?</em></h2>
+    <p class="cta-body reveal reveal-d1">Whether you're an insurer looking to grow your direct channel, a bank exploring bancassurance, or an affinity group seeking new revenue streams — ReMark Japan has the expertise, technology, and global network to help you succeed.</p>
+    <div class="cta-actions reveal reveal-d2">
+      <a href="mailto:tokyo@remarkgroup.com" class="btn-primary">
+        Get in Touch
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <a href="https://www.scordigitalsolutions.com" target="_blank" class="btn-ghost">Visit SCOR Digital Solutions →</a>
+    </div>
+  </section>
+
+  <!-- ─── FOOTER ─── -->
+  <footer>
+    <div class="footer-top">
+      <div>
+        <div class="footer-logo"><span class="re">Re</span><span class="mark">Mark</span> Japan</div>
+        <div class="footer-logo-sub">A SCOR Group Company</div>
+        <p class="footer-brand-body">A world-leading provider of direct insurance distribution, digital health engagement, and data-driven marketing — rooted in Tokyo since 2000.</p>
+        <div class="footer-social">
+          <a href="https://linkedin.com" aria-label="LinkedIn" target="_blank">in</a>
+          <a href="https://twitter.com" aria-label="X / Twitter" target="_blank">𝕏</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Services</div>
+        <ul class="footer-links">
+          <li><a href="#services">Direct Distribution</a></li>
+          <li><a href="#services">Consumer Insights</a></li>
+          <li><a href="#services">Digital Health</a></li>
+          <li><a href="#services">AI &amp; Analytics</a></li>
+          <li><a href="#services">Microinsurance</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Solutions</div>
+        <ul class="footer-links">
+          <li><a href="#solutions">RaPid</a></li>
+          <li><a href="#solutions">Good Life</a></li>
+          <li><a href="#solutions">Good Health</a></li>
+          <li><a href="#solutions">SNACK</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Company</div>
+        <ul class="footer-links">
+          <li><a href="#about">About Us</a></li>
+          <li><a href="#team">Our Team</a></li>
+          <li><a href="#insights">Insights</a></li>
+          <li><a href="#contact">Tokyo Office</a></li>
+          <li><a href="https://www.scor.com" target="_blank">SCOR Group</a></li>
+          <li><a href="https://www.scordigitalsolutions.com" target="_blank">SCOR Digital Solutions</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2024 ReMark Japan KK. Part of SCOR Digital Solutions / SCOR Group. All rights reserved.</div>
+      <div class="footer-legal">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Use</a>
+        <a href="#">Cookie Policy</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ─── SCRIPTS ─── -->
+  <script>
+    // Custom cursor
+    const dot = document.getElementById('cursor-dot');
+    const ring = document.getElementById('cursor-ring');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+    (function tick() {
+      dot.style.left = mx + 'px'; dot.style.top = my + 'px';
+      rx += (mx - rx) * 0.11; ry += (my - ry) * 0.11;
+      ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+      requestAnimationFrame(tick);
+    })();
+
+    // Nav scroll
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 60));
+
+    // Scroll reveal
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  </script>
+</body>
+</html>
